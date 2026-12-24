@@ -53,6 +53,15 @@ async def verify_origin(request: Request, call_next):
     return await call_next(request)
 
 
+@app.middleware("http")
+async def cache_read_endpoints(request: Request, call_next):
+    """Send a three-second Cache-Control on successful GET /api/ responses."""
+    response = await call_next(request)
+    if request.method == "GET" and request.url.path.startswith("/api/") and response.status_code == 200:
+        response.headers["Cache-Control"] = "public, max-age=3"
+    return response
+
+
 @app.get("/api/health")
 def health() -> dict[str, str]:
     """Liveness: the database is the only dependency worth failing on here."""
