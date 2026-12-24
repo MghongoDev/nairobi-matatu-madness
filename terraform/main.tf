@@ -209,7 +209,7 @@ resource "aws_cloudfront_distribution" "site" {
   }
 
   origin {
-    domain_name = aws_instance.app.public_dns
+    domain_name = "ec2-${replace(aws_eip.app.public_ip, ".", "-")}.eu-north-1.compute.amazonaws.com"
     origin_id   = "ec2-api"
 
     custom_origin_config {
