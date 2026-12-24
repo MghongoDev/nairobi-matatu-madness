@@ -37,7 +37,7 @@ COMPOSE=(docker compose --env-file .env -f infra/docker-compose.prod.yml)
 "${COMPOSE[@]}" up -d --remove-orphans
 
 for _ in $(seq 1 30); do
-  if curl -fsS http://localhost:8000/api/health >/dev/null 2>&1; then
+  if curl -fsS http://localhost/api/health >/dev/null 2>&1; then
     echo "deployed $TAG and the API is healthy"
     exit 0
   fi
