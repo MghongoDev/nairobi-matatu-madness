@@ -7,7 +7,10 @@ set -euo pipefail
 
 cd /opt/matatu/app
 TAG="${1:-latest}"
-REGION="$(curl -fsS http://169.254.169.254/latest/meta-data/placement/region)"
+IMDS_TOKEN="$(curl -fsS -X PUT http://169.254.169.254/latest/api/token \
+  -H 'X-aws-ec2-metadata-token-ttl-seconds: 60')"
+REGION="$(curl -fsS -H "X-aws-ec2-metadata-token: $IMDS_TOKEN" \
+  http://169.254.169.254/latest/meta-data/placement/region)"
 
 ssm_value() {
   aws ssm get-parameter --region "$REGION" --name "$1" --with-decryption \
