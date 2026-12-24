@@ -246,12 +246,16 @@ def snapshot_events(vehicles: list[Vehicle], counts: dict[str, int]) -> list[dic
 def post_batch(base_url: str, events: list[dict[str, Any]], timeout: float = 5.0) -> None:
     """POST one batch, retrying with backoff. Never swallow a failed batch."""
     body = json.dumps({"events": events}).encode()
+    headers = {"Content-Type": "application/json"}
+    origin_verify = os.environ.get("ORIGIN_VERIFY", "")
+    if origin_verify:
+        headers["X-Origin-Verify"] = origin_verify
     last_error: Exception | None = None
     for attempt in range(5):
         request = urllib.request.Request(
             base_url + "/ingest/events",
             data=body,
-            headers={"Content-Type": "application/json"},
+            headers=headers,
             method="POST",
         )
         try:

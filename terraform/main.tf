@@ -40,9 +40,7 @@ data "aws_ami" "al2023" {
   }
 }
 
-data "aws_prefix_list" "cloudfront" {
-  name = "com.amazonaws.global.cloudfront.origin-facing"
-}
+
 
 resource "random_password" "admin_token" {
   length  = 32
@@ -61,19 +59,19 @@ resource "random_password" "postgres_password" {
 
 resource "aws_ssm_parameter" "admin_token" {
   name  = "/matatu/admin-token"
-  type  = "Secure"
+  type  = "SecureString"
   value = random_password.admin_token.result
 }
 
 resource "aws_ssm_parameter" "origin_verify" {
   name  = "/matatu/origin-verify"
-  type  = "Secure"
+  type  = "SecureString"
   value = random_password.origin_verify.result
 }
 
 resource "aws_ssm_parameter" "postgres_password" {
   name  = "/matatu/postgres-password"
-  type  = "Secure"
+  type  = "SecureString"
   value = random_password.postgres_password.result
 }
 
@@ -121,11 +119,11 @@ resource "aws_security_group" "app" {
   vpc_id      = data.aws_vpc.default.id
 
   ingress {
-    description     = "API from CloudFront"
-    from_port       = 8000
-    to_port         = 8000
-    protocol        = "tcp"
-    prefix_list_ids = [data.aws_prefix_list.cloudfront.id]
+    description = "API port; the origin header is required for /api/* and /ingest/*"
+    from_port   = 8000
+    to_port     = 8000
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
   }
 
   egress {
@@ -201,10 +199,7 @@ resource "aws_cloudfront_distribution" "site" {
   origin {
     domain_name = aws_s3_bucket.site.bucket_regional_domain_name
     origin_id   = "s3-site"
-
-    s3_origin_config {
-      origin_access_control_id = aws_cloudfront_origin_access_control.site.id
-    }
+    origin_access_control_id = aws_cloudfront_origin_access_control.site.id
   }
 
   origin {

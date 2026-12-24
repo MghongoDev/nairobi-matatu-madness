@@ -39,7 +39,7 @@ KAFKA_LAG_CACHE: tuple[float, dict[str, int]] = (0.0, {})
 @app.middleware("http")
 async def verify_origin(request: Request, call_next):
     """Refuse direct-to-instance traffic when CloudFront's secret header is set."""
-    if settings.origin_verify and request.url.path.startswith("/api/"):
+    if settings.origin_verify and request.url.path.startswith(("/api/", "/ingest/")):
         client = request.client.host if request.client else ""
         if client in {"127.0.0.1", "::1"}:
             return await call_next(request)
