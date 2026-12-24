@@ -152,6 +152,13 @@ resource "aws_instance" "app" {
     http_put_response_hop_limit = 1
   }
 
+  root_block_device {
+    volume_size           = 30
+    volume_type           = "gp3"
+    encrypted             = true
+    delete_on_termination = true
+  }
+
   user_data = templatefile("${path.module}/user_data.sh.tpl", {})
 
   tags = { Name = "${var.project}-app" }
