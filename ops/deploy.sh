@@ -1,15 +1,37 @@
 #!/usr/bin/env bash
-# Roll the instance to a tag. Run on the instance or over SSM:
+# Roll the instance to a tag, writing its .env from SSM Parameter Store.
+# Run on the instance or over SSM:
 #   ./ops/deploy.sh latest
 #   ./ops/deploy.sh sha-1234567
 set -euo pipefail
 
 cd /opt/matatu/app
 TAG="${1:-latest}"
-export IMAGE_TAG="$TAG"
+REGION="$(curl -fsS http://169.254.169.254/latest/meta-data/placement/region)"
 
-docker compose -f infra/docker-compose.prod.yml pull
-docker compose -f infra/docker-compose.prod.yml up -d --remove-orphans
+ssm_value() {
+  aws ssm get-parameter --region "$REGION" --name "$1" --with-decryption \
+    --query Parameter.Value --output text
+}
+
+POSTGRES_PASSWORD="$(ssm_value /matatu/postgres-password)"
+ADMIN_TOKEN="$(ssm_value /matatu/admin-token)"
+ORIGIN_VERIFY="$(ssm_value /matatu/origin-verify)"
+
+{
+  printf 'POSTGRES_DB=matatu\n'
+  printf 'POSTGRES_USER=matatu\n'
+  printf 'POSTGRES_PASSWORD=%s\n' "$POSTGRES_PASSWORD"
+  printf 'DATABASE_URL=postgresql://matatu:%s@postgres:5432/matatu\n' "$POSTGRES_PASSWORD"
+  printf 'ADMIN_TOKEN=%s\n' "$ADMIN_TOKEN"
+  printf 'ORIGIN_VERIFY=%s\n' "$ORIGIN_VERIFY"
+  printf 'IMAGE_TAG=%s\n' "$TAG"
+} > .env
+chmod 600 .env
+
+COMPOSE=(docker compose --env-file .env -f infra/docker-compose.prod.yml)
+"${COMPOSE[@]}" pull
+"${COMPOSE[@]}" up -d --remove-orphans
 
 for _ in $(seq 1 30); do
   if curl -fsS http://localhost:8000/api/health >/dev/null 2>&1; then
@@ -20,5 +42,5 @@ for _ in $(seq 1 30); do
 done
 
 echo "API did not become healthy after deploying $TAG" >&2
-docker compose -f infra/docker-compose.prod.yml logs --tail=50 api
+"${COMPOSE[@]}" logs --tail=50 api
 exit 1

@@ -148,11 +148,7 @@ resource "aws_instance" "app" {
     http_put_response_hop_limit = 1
   }
 
-  user_data = templatefile("${path.module}/user_data.sh.tpl", {
-    admin_token        = random_password.admin_token.result
-    origin_verify      = random_password.origin_verify.result
-    postgres_password = random_password.postgres_password.result
-  })
+  user_data = templatefile("${path.module}/user_data.sh.tpl", {})
 
   tags = { Name = "${var.project}-app" }
 
