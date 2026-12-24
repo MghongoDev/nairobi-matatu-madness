@@ -13,12 +13,18 @@ count_positions() {
     "SELECT count(*) FROM vehicle_positions" | tr -d ' '
 }
 
-"${COMPOSE[@]}" stop simulator location-writer
+"${COMPOSE[@]}" stop simulator
 
+# Drain the writer so the baseline covers everything already in the topic.
+for _ in $(seq 1 120); do
+  if [ "$("$HERE/lag.sh" "$GROUP" "$TOPIC")" = "0" ]; then break; fi
+  sleep 2
+done
+
+"${COMPOSE[@]}" stop location-writer
 before="$(count_positions)"
 echo "positions before replay: $before"
 
-"${COMPOSE[@]}" stop location-writer
 "${COMPOSE[@]}" run --rm --entrypoint bash kafka -c '
   /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server kafka:9092 \
     --group "$1" --topic "$2" --reset-offsets --to-earliest --execute
