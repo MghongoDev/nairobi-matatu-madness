@@ -17,7 +17,7 @@ The production stack runs the app services on EC2. It does not run the observabi
 Read logs with Docker or through SSM on the instance:
 
 ```
-docker compose -f infra/docker-compose.prod.yml logs --tail=100 api
+docker compose --env-file .env -f infra/docker-compose.prod.yml logs --tail=100 api
 ```
 
 The consumers expose Prometheus metrics on port 9102. The API does not expose a metrics endpoint. Use `/api/pipeline/health` for pipeline state.

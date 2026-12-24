@@ -41,7 +41,7 @@ The instance keeps a clone at `/opt/matatu/app` and its `.env` file. Update the 
 
 ```
 INSTANCE_ID=$(terraform -chdir=terraform state show aws_instance.app | awk '/^ *id /{print $3}' | tr -d '"')
-CMD_ID=$(aws ssm send-command --instance-ids "$INSTANCE_ID" --document-name AWS-RunShellScript --parameters "commands=cd /opt/matatu/app && git fetch origin && git reset --hard origin/main && docker compose -f infra/docker-compose.prod.yml pull && docker compose -f infra/docker-compose.prod.yml up -d" --query 'Command.CommandId' --output text)
+CMD_ID=$(aws ssm send-command --instance-ids "$INSTANCE_ID" --document-name AWS-RunShellScript --parameters "commands=cd /opt/matatu/app && git fetch origin && git reset --hard origin/main && docker compose --env-file .env -f infra/docker-compose.prod.yml pull && docker compose --env-file .env -f infra/docker-compose.prod.yml up -d" --query 'Command.CommandId' --output text)
 aws ssm get-command-invocation --command-id "$CMD_ID" --instance-id "$INSTANCE_ID" --query '{Status:Status,Output:StandardOutputContent,Error:StandardErrorContent}' --output text
 ```
 

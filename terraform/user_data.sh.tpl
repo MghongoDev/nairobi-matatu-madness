@@ -22,7 +22,7 @@ EOF
 chmod 600 .env
 
 for i in 1 2 3 4 5 6 7 8 9 10; do
-  if docker compose -f infra/docker-compose.prod.yml up -d; then
+  if docker compose --env-file .env -f infra/docker-compose.prod.yml up -d; then
     exit 0
   fi
   sleep 15
