@@ -21,7 +21,6 @@ PAYLOAD_SCHEMAS = {
     "passenger.count.v1": "passenger.count.v1.json",
     "traffic.condition.v1": "traffic.condition.v1.json",
     "trip.event.v1": "trip.event.v1.json",
-    "mobility.anomaly.v1": "mobility.anomaly.v1.json",
 }
 
 

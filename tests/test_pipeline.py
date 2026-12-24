@@ -9,9 +9,12 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import pytest
+from pydantic import ValidationError
 from shapely.geometry import LineString, Point
 
 from app.events import build_envelope
+from app.schemas import Envelope
 from app.validator import parse_envelope, validate_payload
 from consumers.rules import (
     OFF_ROUTE_METRES,
@@ -87,3 +90,13 @@ def test_off_route_offset_is_perpendicular() -> None:
     line = LineString(route.coords)
     metres = Point(lon, lat).distance(line) * 111_320
     assert 150 < metres < 500, f"expected a perpendicular offset near 300m, got {metres:.1f}m"
+
+
+def test_envelope_model_rejects_internal_anomaly_type() -> None:
+    envelope = build_envelope(
+        "mobility.anomaly.v1",
+        {"alert_id": "00000000-0000-0000-0000-000000000000"},
+        "test",
+    )
+    with pytest.raises(ValidationError):
+        Envelope.model_validate(envelope)

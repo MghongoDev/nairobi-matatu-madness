@@ -13,7 +13,6 @@ EventTypes = Literal[
     "passenger.count.v1",
     "traffic.condition.v1",
     "trip.event.v1",
-    "mobility.anomaly.v1",
 ]
 
 
