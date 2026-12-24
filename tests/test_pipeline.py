@@ -92,6 +92,21 @@ def test_off_route_offset_is_perpendicular() -> None:
     assert 150 < metres < 500, f"expected a perpendicular offset near 300m, got {metres:.1f}m"
 
 
+def test_geojson_seed_matches_the_default_catalog() -> None:
+    from app.load_routes import _route_dicts_from_source, routes_from_geojson, routes_from_json
+
+    catalog = routes_from_json(ROOT / "config/routes.json")
+    seed = routes_from_geojson(ROOT / "db/seeds/routes.geojson")
+    assert len(seed) == 3
+    assert [r["id"] for r in seed] == [r["id"] for r in catalog]
+    assert [r["geometry"] for r in seed] == [r["geometry"] for r in catalog]
+    assert [r["stops"] for r in seed] == [r["stops"] for r in catalog]
+    assert [r["segments"] for r in seed] == [r["segments"] for r in catalog]
+    assert all(r["note"] == "illustrative, not a real route" for r in seed)
+    assert _route_dicts_from_source(ROOT / "config/routes.json") == catalog
+    assert _route_dicts_from_source(ROOT / "db/seeds/routes.geojson") == seed
+
+
 def test_envelope_model_rejects_internal_anomaly_type() -> None:
     envelope = build_envelope(
         "mobility.anomaly.v1",

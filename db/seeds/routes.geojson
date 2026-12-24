@@ -1,0 +1,390 @@
+{
+  "type": "FeatureCollection",
+  "name": "nairobi-matatu-illustrative-routes",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "route-1",
+        "name": "CBD - Kilimani Loop",
+        "color": "#2563eb",
+        "free_flow_kph": 32,
+        "capacity": 14,
+        "fare_min": 20,
+        "fare_max": 45,
+        "note": "illustrative, not a real route",
+        "segments": [
+          {
+            "id": "route-1-s1",
+            "fraction": [
+              0.0,
+              0.34
+            ]
+          },
+          {
+            "id": "route-1-s2",
+            "fraction": [
+              0.34,
+              0.67
+            ]
+          },
+          {
+            "id": "route-1-s3",
+            "fraction": [
+              0.67,
+              1.0
+            ]
+          }
+        ],
+        "stops": [
+          {
+            "name": "City Market",
+            "lat": -1.2864,
+            "lon": 36.8219
+          },
+          {
+            "name": "Kiswa",
+            "lat": -1.2721,
+            "lon": 36.8301
+          },
+          {
+            "name": "Kilimani",
+            "lat": -1.2658,
+            "lon": 36.8455
+          },
+          {
+            "name": "Lavington",
+            "lat": -1.2704,
+            "lon": 36.8612
+          },
+          {
+            "name": "Lower Kileleshwa",
+            "lat": -1.2831,
+            "lon": 36.8721
+          },
+          {
+            "name": "Ridgeway",
+            "lat": -1.2952,
+            "lon": 36.8688
+          },
+          {
+            "name": "South B",
+            "lat": -1.3011,
+            "lon": 36.8521
+          },
+          {
+            "name": "Morithoni",
+            "lat": -1.2962,
+            "lon": 36.8362
+          }
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            36.8219,
+            -1.2864
+          ],
+          [
+            36.8301,
+            -1.2721
+          ],
+          [
+            36.8455,
+            -1.2658
+          ],
+          [
+            36.8612,
+            -1.2704
+          ],
+          [
+            36.8721,
+            -1.2831
+          ],
+          [
+            36.8688,
+            -1.2952
+          ],
+          [
+            36.8521,
+            -1.3011
+          ],
+          [
+            36.8362,
+            -1.2962
+          ],
+          [
+            36.8219,
+            -1.2864
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "route-2",
+        "name": "Kileleshwa - Kahawa Wendens",
+        "color": "#059669",
+        "free_flow_kph": 28,
+        "capacity": 12,
+        "fare_min": 25,
+        "fare_max": 60,
+        "note": "illustrative, not a real route",
+        "segments": [
+          {
+            "id": "route-2-s1",
+            "fraction": [
+              0.0,
+              0.33
+            ]
+          },
+          {
+            "id": "route-2-s2",
+            "fraction": [
+              0.33,
+              0.66
+            ]
+          },
+          {
+            "id": "route-2-s3",
+            "fraction": [
+              0.66,
+              1.0
+            ]
+          }
+        ],
+        "stops": [
+          {
+            "name": "Kileleshwa",
+            "lat": -1.2821,
+            "lon": 36.8583
+          },
+          {
+            "name": "Muthaiga",
+            "lat": -1.2704,
+            "lon": 36.8712
+          },
+          {
+            "name": "Runda",
+            "lat": -1.2588,
+            "lon": 36.8891
+          },
+          {
+            "name": "Kahawa",
+            "lat": -1.2511,
+            "lon": 36.9102
+          },
+          {
+            "name": "Kawangware",
+            "lat": -1.2588,
+            "lon": 36.9341
+          },
+          {
+            "name": "Dandora",
+            "lat": -1.2741,
+            "lon": 36.9412
+          },
+          {
+            "name": "Umoja",
+            "lat": -1.2891,
+            "lon": 36.9281
+          },
+          {
+            "name": "Korogocho",
+            "lat": -1.2962,
+            "lon": 36.9051
+          },
+          {
+            "name": "Bahati",
+            "lat": -1.2921,
+            "lon": 36.8812
+          }
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            36.8583,
+            -1.2821
+          ],
+          [
+            36.8712,
+            -1.2704
+          ],
+          [
+            36.8891,
+            -1.2588
+          ],
+          [
+            36.9102,
+            -1.2511
+          ],
+          [
+            36.9341,
+            -1.2588
+          ],
+          [
+            36.9412,
+            -1.2741
+          ],
+          [
+            36.9281,
+            -1.2891
+          ],
+          [
+            36.9051,
+            -1.2962
+          ],
+          [
+            36.8812,
+            -1.2921
+          ],
+          [
+            36.8583,
+            -1.2821
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "route-3",
+        "name": "Eastlands - Embakasi Loop",
+        "color": "#b45309",
+        "free_flow_kph": 26,
+        "capacity": 16,
+        "fare_min": 15,
+        "fare_max": 40,
+        "note": "illustrative, not a real route",
+        "segments": [
+          {
+            "id": "route-3-s1",
+            "fraction": [
+              0.0,
+              0.3
+            ]
+          },
+          {
+            "id": "route-3-s2",
+            "fraction": [
+              0.3,
+              0.65
+            ]
+          },
+          {
+            "id": "route-3-s3",
+            "fraction": [
+              0.65,
+              1.0
+            ]
+          }
+        ],
+        "stops": [
+          {
+            "name": "Pipeline",
+            "lat": -1.3192,
+            "lon": 36.8471
+          },
+          {
+            "name": "Mishoroni",
+            "lat": -1.3351,
+            "lon": 36.8712
+          },
+          {
+            "name": "Kyalo",
+            "lat": -1.3511,
+            "lon": 36.9012
+          },
+          {
+            "name": "Promenade",
+            "lat": -1.3612,
+            "lon": 36.9341
+          },
+          {
+            "name": "Embakasi",
+            "lat": -1.3521,
+            "lon": 36.9612
+          },
+          {
+            "name": "Arsenal",
+            "lat": -1.3351,
+            "lon": 36.9712
+          },
+          {
+            "name": "Akiba",
+            "lat": -1.3192,
+            "lon": 36.9512
+          },
+          {
+            "name": "Kariobangi",
+            "lat": -1.3112,
+            "lon": 36.9212
+          },
+          {
+            "name": "Mathare",
+            "lat": -1.3141,
+            "lon": 36.8912
+          },
+          {
+            "name": "Turkana",
+            "lat": -1.3112,
+            "lon": 36.8612
+          }
+        ]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            36.8471,
+            -1.3192
+          ],
+          [
+            36.8712,
+            -1.3351
+          ],
+          [
+            36.9012,
+            -1.3511
+          ],
+          [
+            36.9341,
+            -1.3612
+          ],
+          [
+            36.9612,
+            -1.3521
+          ],
+          [
+            36.9712,
+            -1.3351
+          ],
+          [
+            36.9512,
+            -1.3192
+          ],
+          [
+            36.9212,
+            -1.3112
+          ],
+          [
+            36.8912,
+            -1.3141
+          ],
+          [
+            36.8612,
+            -1.3112
+          ],
+          [
+            36.8471,
+            -1.3192
+          ]
+        ]
+      }
+    }
+  ]
+}
