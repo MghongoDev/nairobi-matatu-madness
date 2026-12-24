@@ -262,6 +262,31 @@ resource "aws_cloudfront_distribution" "site" {
   }
 }
 
+resource "aws_sns_topic" "status_alarm" {
+  name = "${var.project}-status-alarm"
+}
+
+resource "aws_sns_topic_subscription" "status_alarm_email" {
+  count     = var.alarm_email == "" ? 0 : 1
+  topic_arn = aws_sns_topic.status_alarm.arn
+  protocol  = "email"
+  endpoint  = var.alarm_email
+}
+
+resource "aws_cloudwatch_metric_alarm" "instance_status" {
+  alarm_name          = "${var.project}-instance-status"
+  alarm_description   = "Instance status check failures for the matatu app."
+  namespace           = "AWS/EC2"
+  metric_name         = "StatusCheckFailed"
+  dimensions          = { InstanceId = aws_instance.app.id }
+  statistic           = "Maximum"
+  period              = 60
+  evaluation_periods  = 2
+  threshold           = 0
+  comparison_operator = "GreaterThanThreshold"
+  alarm_actions       = [aws_sns_topic.status_alarm.arn]
+}
+
 data "aws_iam_policy_document" "site_read" {
   statement {
     actions   = ["s3:GetObject"]

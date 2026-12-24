@@ -15,3 +15,9 @@ variable "instance_type" {
   type        = string
   default     = "t3.small"
 }
+
+variable "alarm_email" {
+  description = "Email address subscribed to the instance status-check alarm. Empty skips the subscription."
+  type        = string
+  default     = ""
+}
