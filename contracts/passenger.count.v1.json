@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "contracts/passenger.count.v1.json",
+  "title": "Passenger count",
+  "description": "A delta changes the current count by delta. A snapshot sets it to count. The occupancy processor treats snapshots as overwrites.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["vehicle_id", "mode", "capacity"],
+  "properties": {
+    "vehicle_id": {"type": "string", "minLength": 1, "maxLength": 32, "pattern": "^veh-[0-9]{3,4}$"},
+    "mode": {"type": "string", "enum": ["delta", "snapshot"]},
+    "delta": {"type": "integer", "minimum": -50, "maximum": 50},
+    "count": {"type": "integer", "minimum": 0, "maximum": 200},
+    "capacity": {"type": "integer", "minimum": 1, "maximum": 200}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"mode": {"const": "delta"}}, "required": ["mode"]},
+      "then": {"required": ["delta"], "not": {"required": ["count"]}}
+    },
+    {
+      "if": {"properties": {"mode": {"const": "snapshot"}}, "required": ["mode"]},
+      "then": {"required": ["count"], "not": {"required": ["delta"]}}
+    }
+  ]
+}

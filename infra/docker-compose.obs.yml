@@ -1,0 +1,40 @@
+# Start the local observability stack with:
+#   docker compose -f infra/docker-compose.yml -f infra/docker-compose.obs.yml --profile obs up -d
+# Prometheus scrapes every service, Kafka export adds broker and topic metrics.
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    profiles: ["obs"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    mem_limit: 256m
+
+  grafana:
+    image: grafana/grafana:11.5.0
+    profiles: ["obs"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+    ports:
+      - "3000:3000"
+    mem_limit: 256m
+
+  kafka-exporter:
+    image: danielqsj/kafka-exporter:v1.8.0
+    profiles: ["obs"]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    ports:
+      - "9308:9308"
+    mem_limit: 128m
+
+volumes:
+  prometheus-data:
+  grafana-data:

@@ -1,0 +1,187 @@
+name: matatu
+
+x-kafka-env: &kafka-env
+  KAFKA_NODE_ID: 1
+  KAFKA_PROCESS_ROLES: broker,controller
+  KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+  KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+  KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+  KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+  KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+  KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+  KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+  KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+  KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+  KAFKA_LOG_DIRS: /var/lib/kafka/data
+  KAFKA_LOG_SEGMENT_BYTES: 67108864
+  KAFKA_HEAP_OPTS: "-Xms384m -Xmx384m"
+
+x-db-env: &db-env
+  POSTGRES_DB: ${POSTGRES_DB:-matatu}
+  POSTGRES_USER: ${POSTGRES_USER:-matatu}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-matatu_local_only}
+
+x-api-env: &api-env
+  DATABASE_URL: postgresql://${POSTGRES_USER:-matatu}:${POSTGRES_PASSWORD:-matatu_local_only}@postgres:5432/${POSTGRES_DB:-matatu}
+  KAFKA_BOOTSTRAP: kafka:9092
+  ADMIN_TOKEN: ${ADMIN_TOKEN:-dev-admin-token}
+
+services:
+  kafka:
+    image: apache/kafka:4.4.0
+    environment: *kafka-env
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    mem_limit: 750m
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-broker-api-versions.sh", "--bootstrap-server", "localhost:9092"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+    # No published port: only the compose network can reach Kafka.
+
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment: *db-env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    mem_limit: 300m
+    command: >
+      postgres -c shared_buffers=128MB -c max_connections=30
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-matatu} -d ${POSTGRES_DB:-matatu}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  migrate:
+    build:
+      context: ..
+      dockerfile: app/Dockerfile
+    command: ["sh", "-c", "alembic upgrade head && python -m app.load_routes"]
+    environment:
+      <<: *api-env
+      DATABASE_URL: postgresql://${POSTGRES_USER:-matatu}:${POSTGRES_PASSWORD:-matatu_local_only}@postgres:5432/${POSTGRES_DB:-matatu}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  topic-init:
+    image: apache/kafka:4.4.0
+    command: ["bash", "/scripts/create-topics.sh"]
+    environment:
+      BOOTSTRAP: kafka:9092
+    volumes:
+      - ./kafka/create-topics.sh:/scripts/create-topics.sh:ro
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  api:
+    build:
+      context: ..
+      dockerfile: app/Dockerfile
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+    environment: *api-env
+    ports:
+      - "${API_PORT:-8000}:8000"
+    mem_limit: 150m
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      topic-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  location-writer:
+    build:
+      context: ..
+      dockerfile: app/Dockerfile
+    command: ["python", "-m", "consumers.location_writer"]
+    environment: *api-env
+    mem_limit: 80m
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      topic-init:
+        condition: service_completed_successfully
+
+  occupancy-processor:
+    build:
+      context: ..
+      dockerfile: app/Dockerfile
+    command: ["python", "-m", "consumers.occupancy_processor"]
+    environment: *api-env
+    mem_limit: 80m
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      topic-init:
+        condition: service_completed_successfully
+
+  anomaly-detector:
+    build:
+      context: ..
+      dockerfile: app/Dockerfile
+    command: ["python", "-m", "consumers.anomaly_detector"]
+    environment: *api-env
+    mem_limit: 80m
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      topic-init:
+        condition: service_completed_successfully
+
+  alert-writer:
+    build:
+      context: ..
+      dockerfile: app/Dockerfile
+    command: ["python", "-m", "consumers.alert_writer"]
+    environment: *api-env
+    mem_limit: 80m
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      topic-init:
+        condition: service_completed_successfully
+
+  route-metrics:
+    build:
+      context: ..
+      dockerfile: app/Dockerfile
+    command: ["python", "-m", "consumers.route_metrics"]
+    environment: *api-env
+    mem_limit: 80m
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      topic-init:
+        condition: service_completed_successfully
+
+  simulator:
+    build:
+      context: ..
+      dockerfile: app/Dockerfile
+    command: ["python", "-m", "simulators.simulator"]
+    environment:
+      <<: *api-env
+      API_BASE_URL: http://api:8000
+      SIM_SEED: ${SIM_SEED:-7}
+      SIM_TICK_SECONDS: ${SIM_TICK_SECONDS:-5}
+    mem_limit: 100m
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  kafka-data:
+  pgdata:

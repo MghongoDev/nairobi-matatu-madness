@@ -1,0 +1,13 @@
+{
+  "event_id": "7b2c3d4e-5f60-4a71-9b82-0c1d2e3f4a5b",
+  "event_type": "passenger.count.v1",
+  "occurred_at": "2026-12-24T10:15:05Z",
+  "producer": "passenger-simulator",
+  "schema_version": "1",
+  "data": {
+    "vehicle_id": "veh-001",
+    "mode": "delta",
+    "delta": 2,
+    "capacity": 14
+  }
+}

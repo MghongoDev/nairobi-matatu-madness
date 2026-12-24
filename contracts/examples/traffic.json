@@ -1,0 +1,11 @@
+{
+  "event_id": "1d4e5f60-7b82-4c93-9d04-2e3f4a5b6c7d",
+  "event_type": "traffic.condition.v1",
+  "occurred_at": "2026-12-24T10:15:00Z",
+  "producer": "traffic-simulator",
+  "schema_version": "1",
+  "data": {
+    "route_segment_id": "route-1-s2",
+    "congestion": 0.35
+  }
+}

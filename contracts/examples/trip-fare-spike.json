@@ -1,0 +1,14 @@
+{
+  "event_id": "3f607182-9da4-4e15-9f26-4a5b6c7d8e9f",
+  "event_type": "trip.event.v1",
+  "occurred_at": "2026-12-24T10:15:09Z",
+  "producer": "passenger-simulator",
+  "schema_version": "1",
+  "data": {
+    "trip_id": "trp-0011a2b4",
+    "vehicle_id": "veh-002",
+    "route_id": "route-2",
+    "event_type": "boarding",
+    "fare_kes": 140
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "contracts/traffic.condition.v1.json",
+  "title": "Traffic condition",
+  "description": "Congestion is a factor from 0 (free flow) to 1 (gridlock). The traffic simulator publishes one row per route segment.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["route_segment_id", "congestion"],
+  "properties": {
+    "route_segment_id": {"type": "string", "minLength": 1, "maxLength": 64, "pattern": "^route-[0-9]+-s[1-3]$"},
+    "congestion": {"type": "number", "minimum": 0, "maximum": 1}
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "contracts/mobility.anomaly.v1.json",
+  "title": "Anomaly",
+  "description": "Published to mobility.anomalies.v1 by the anomaly detector and stored by the alert writer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["alert_id", "event_id", "alert_type", "severity", "detected_at", "evidence"],
+  "properties": {
+    "alert_id": {"type": "string", "format": "uuid"},
+    "event_id": {"type": "string", "format": "uuid"},
+    "alert_type": {
+      "type": "string",
+      "enum": [
+        "stale_location",
+        "impossible_speed",
+        "off_route",
+        "over_capacity",
+        "implausible_fare"
+      ]
+    },
+    "severity": {"type": "string", "enum": ["info", "warning", "critical"]},
+    "vehicle_id": {"type": "string", "maxLength": 32},
+    "route_id": {"type": "string", "maxLength": 32},
+    "evidence": {"type": "object"},
+    "detected_at": {"type": "string", "format": "date-time"}
+  }
+}

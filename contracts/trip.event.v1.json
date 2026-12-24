@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "contracts/trip.event.v1.json",
+  "title": "Trip event",
+  "description": "A boarding or alighting event carries the fare charged. The fare rule checks it against the route band.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["trip_id", "vehicle_id", "route_id", "event_type", "fare_kes"],
+  "properties": {
+    "trip_id": {"type": "string", "minLength": 1, "maxLength": 64, "pattern": "^trp-[0-9a-f]{8}$"},
+    "vehicle_id": {"type": "string", "minLength": 1, "maxLength": 32, "pattern": "^veh-[0-9]{3,4}$"},
+    "route_id": {"type": "string", "enum": ["route-1", "route-2", "route-3"]},
+    "event_type": {"type": "string", "enum": ["boarding", "alighting", "arrival"]},
+    "fare_kes": {"type": "number", "minimum": 0, "maximum": 500}
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "contracts/envelope.v1.json",
+  "title": "Event envelope",
+  "description": "Every event the ingress accepts carries this envelope. The data object is validated against the schema named by event_type.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event_id", "event_type", "occurred_at", "producer", "schema_version", "data"],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "vehicle.location.v1",
+        "passenger.count.v1",
+        "traffic.condition.v1",
+        "trip.event.v1"
+      ]
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "producer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1"
+    },
+    "data": {
+      "type": "object"
+    }
+  }
+}

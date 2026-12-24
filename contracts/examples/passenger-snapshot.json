@@ -1,0 +1,13 @@
+{
+  "event_id": "9c3d4e5f-6a71-4b82-8c93-1d2e3f4a5b6c",
+  "event_type": "passenger.count.v1",
+  "occurred_at": "2026-12-24T10:20:00Z",
+  "producer": "passenger-simulator",
+  "schema_version": "1",
+  "data": {
+    "vehicle_id": "veh-001",
+    "mode": "snapshot",
+    "count": 6,
+    "capacity": 14
+  }
+}
