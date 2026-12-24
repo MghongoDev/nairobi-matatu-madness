@@ -40,6 +40,9 @@ KAFKA_LAG_CACHE: tuple[float, dict[str, int]] = (0.0, {})
 async def verify_origin(request: Request, call_next):
     """Refuse direct-to-instance traffic when CloudFront's secret header is set."""
     if settings.origin_verify and request.url.path.startswith("/api/"):
+        client = request.client.host if request.client else ""
+        if client in {"127.0.0.1", "::1"}:
+            return await call_next(request)
         supplied = request.headers.get("x-origin-verify", "")
         if not hmac.compare_digest(supplied, settings.origin_verify):
             return JSONResponse({"detail": "forbidden origin"}, status_code=403)
