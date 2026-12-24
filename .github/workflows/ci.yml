@@ -41,3 +41,8 @@ jobs:
           tags: |
             ghcr.io/mghongodev/nairobi-matatu-madness-app:latest
             ghcr.io/mghongodev/nairobi-matatu-madness-app:${{ github.sha }}
+      - name: Make package public
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -X PATCH /repos/${{ github.repository }}/packages/container/nairobi-matatu-madness-app/visibility -f visibility=public
