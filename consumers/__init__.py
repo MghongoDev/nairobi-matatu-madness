@@ -1,0 +1,1 @@
+"""Consumer packages: one process per group, each idempotent."""
