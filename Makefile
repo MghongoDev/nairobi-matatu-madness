@@ -23,7 +23,7 @@ seed:
 	docker compose -f infra/docker-compose.yml exec api python -m app.seed_demo
 
 test:
-	python -m pytest -q
+	@if [ -x .venv/bin/python ]; then .venv/bin/python -m pytest -q; else python -m pytest -q; fi
 
 lint:
 	python -m compileall -q app consumers simulators
