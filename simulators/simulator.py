@@ -133,7 +133,6 @@ def location_events(vehicles: list[Vehicle], dt_seconds: float, state: dict[str,
             vehicle.distance_m,
             300 if vehicle.vehicle_id == off_route_vehicle else 0.0,
         )
-        fraction = vehicle.distance_m / vehicle.route.length_m
         events.append(
             build_envelope(
                 "vehicle.location.v1",
