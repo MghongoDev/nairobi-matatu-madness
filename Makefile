@@ -23,10 +23,10 @@ seed:
 	docker compose -f infra/docker-compose.yml exec api python -m app.seed_demo
 
 test:
-	cd app && python -m pytest -q
+	python -m pytest -q
 
 lint:
-	cd app && python -m compileall -q app consumers simulators
+	python -m compileall -q app consumers simulators
 
 up-obs:
 	docker compose -f infra/docker-compose.yml -f infra/docker-compose.obs.yml --profile obs up -d
