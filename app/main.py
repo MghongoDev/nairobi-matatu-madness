@@ -40,6 +40,10 @@ KAFKA_LAG_CACHE: tuple[float, dict[str, int]] = (0.0, {})
 async def verify_origin(request: Request, call_next):
     """Refuse direct-to-instance traffic when CloudFront's secret header is set."""
     if settings.origin_verify and request.url.path.startswith(("/api/", "/ingest/")):
+        if request.url.path == "/api/health":
+            # Liveness is probeable by the simulator and the container healthcheck
+            # without the secret header; the data routes still require it.
+            return await call_next(request)
         client = request.client.host if request.client else ""
         if client in {"127.0.0.1", "::1"}:
             return await call_next(request)
