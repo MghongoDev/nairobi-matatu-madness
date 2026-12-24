@@ -162,6 +162,12 @@ resource "aws_instance" "app" {
   ]
 }
 
+resource "aws_eip" "app" {
+  instance = aws_instance.app.id
+  domain   = "vpc"
+  tags     = { Name = "${var.project}-app" }
+}
+
 resource "aws_s3_bucket" "site" {
   bucket = "${var.project}-site-${data.aws_caller_identity.current.account_id}"
 }
@@ -235,7 +241,7 @@ resource "aws_cloudfront_distribution" "site" {
     allowed_methods          = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
     cached_methods           = ["GET", "HEAD"]
     cache_policy_id          = "4135ea2d-6df8-44a3-9df3-4b5a84be39ad"
-    origin_request_policy_id = "b689b0a8-53d0-40ab-b824-427a04e0dd3e"
+    origin_request_policy_id = "216adef6-5c7f-47e4-b989-5492eafa07d3"
   }
 
   restrictions {
