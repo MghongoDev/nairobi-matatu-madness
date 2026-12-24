@@ -13,6 +13,7 @@ cat > .env <<EOF
 POSTGRES_DB=matatu
 POSTGRES_USER=matatu
 POSTGRES_PASSWORD=${postgres_password}
+DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
 ADMIN_TOKEN=${admin_token}
 ORIGIN_VERIFY=${origin_verify}
 IMAGE_TAG=latest
