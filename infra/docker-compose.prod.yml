@@ -27,7 +27,7 @@ x-db-env: &db-env
   POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
 
 x-api-env: &api-env
-  DATABASE_URL: postgresql://${POSTGRES_USER:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-matatu}
+  DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL in .env}
   KAFKA_BOOTSTRAP: kafka:9092
   ADMIN_TOKEN: ${ADMIN_TOKEN:?set ADMIN_TOKEN in .env}
   ORIGIN_VERIFY: ${ORIGIN_VERIFY:-}
@@ -69,7 +69,7 @@ services:
     command: ["sh", "-c", "alembic upgrade head && python -m app.load_routes"]
     environment:
       <<: *api-env
-      DATABASE_URL: postgresql://${POSTGRES_USER:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-matatu}
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL in .env}
     depends_on:
       postgres:
         condition: service_healthy
