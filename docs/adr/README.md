@@ -15,3 +15,4 @@ This index lists the decisions that are expensive to reverse. Each record explai
 | 0009 | Poll the API instead of pushing updates | Accepted | 2027-01-01 |
 | 0010 | Deploy in eu-north-1 instead of us-east-1 | Accepted | 2027-01-01 |
 | 0011 | Serve the API origin on port 80 behind the CloudFront prefix list | Accepted | 2027-01-01 |
+| 0012 | Serve the dashboard on matmadness.mwandairodavid.cv with an ACM certificate | Accepted | 2027-01-01 |
