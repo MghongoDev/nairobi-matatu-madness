@@ -35,14 +35,14 @@ Apply prints outputs:
 
 ## Custom domain records
 
-CloudFront can serve `matmadness.mwandairodavid.cv` as an alternate domain name. The ACM certificate for that name is in us-east-1 with ARN `arn:aws:acm:us-east-1:173535831046:certificate/698c8f5c-6350-4d0c-b7ff-225b1d68c9bf`. The certificate is pending DNS validation until the owner adds these records at ola.cv:
+CloudFront serves `matmadness.mwandairodavid.cv` as an alternate domain name. The ACM certificate for that name is issued in us-east-1 with ARN `arn:aws:acm:us-east-1:173535831046:certificate/698c8f5c-6350-4d0c-b7ff-225b1d68c9bf`. The owner adds these records at ola.cv:
 
 | Purpose | Type | Name | Value |
 | --- | --- | --- | --- |
 | Certificate validation | CNAME | `_530eaa8e1c7a968ef36715d58c408cfc.matmadness.mwandairodavid.cv` | `_9fb7b08caba678defe5776e0f4a89daa.wzccmgtwzk.acm-validations.aws.` |
 | Dashboard alias | CNAME | `matmadness.mwandairodavid.cv` | `d3cpzyf95joz0v.cloudfront.net` |
 
-The validation record lets ACM issue and renew the certificate. The alias record points the custom name at the distribution. Terraform keeps `domain_name` and `acm_certificate_arn` empty by default, so the generated `d3cpzyf95joz0v.cloudfront.net` name stays the fallback. Set both variables when the certificate is issued to attach the alias in a fresh apply. CloudFront serves the custom name only after the distribution has the alias and the ACM certificate and the certificate is issued.
+The validation record lets ACM issue and renew the certificate. The alias record points the custom name at the distribution. Terraform keeps `domain_name` and `acm_certificate_arn` empty by default, so the generated `d3cpzyf95joz0v.cloudfront.net` name stays the fallback. Set both variables when the certificate is issued to attach the alias in a fresh apply. CloudFront serves the custom name once the distribution has the alias and the issued ACM certificate and the alias record resolves.
 
 ## Build and deploy the application
 
