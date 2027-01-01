@@ -34,6 +34,6 @@ Run ops/resize.sh m7i-flex.large to move from t3.small to the larger type, or op
 
 Grafana listens on 3000 inside the instance. Open a port-forward to it from your laptop:
 
-aws ssm start-session --target i-... --document-name AWS-StartPortForwardingSessionToRemoteHost --parameters '{"host":["localhost"],"portNumber":["3000"],"localPortNumber":["3000"]}'
+aws ssm start-session --target i-... --document-name AWS-StartPortForwardingSessionToRemoteHost --parameters '{"host":["172.31.15.203"],"portNumber":["3000"],"localPortNumber":["3000"]}'
 
-Then open http://localhost:3000. Replace i-... with the instance ID. The security group does not allow 3000 from the internet.
+Then open http://localhost:3000. Replace i-... with the instance ID and 172.31.15.203 with the instance private IP. SSM rejects localhost and 127.0.0.1 as the host, so use the private address. The security group does not allow 3000 from the internet.
