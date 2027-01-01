@@ -235,9 +235,11 @@ resource "aws_cloudfront_distribution" "site" {
   comment             = "${var.project} dashboard"
   price_class         = "PriceClass_100"
 
+  aliases = var.domain_name == "" ? [] : [var.domain_name]
+
   origin {
-    domain_name = aws_s3_bucket.site.bucket_regional_domain_name
-    origin_id   = "s3-site"
+    domain_name              = aws_s3_bucket.site.bucket_regional_domain_name
+    origin_id                = "s3-site"
     origin_access_control_id = aws_cloudfront_origin_access_control.site.id
   }
 
@@ -284,7 +286,10 @@ resource "aws_cloudfront_distribution" "site" {
   }
 
   viewer_certificate {
-    cloudfront_default_certificate = true
+    acm_certificate_arn            = var.domain_name == "" ? null : var.acm_certificate_arn
+    ssl_support_method             = var.domain_name == "" ? null : "sni-only"
+    minimum_protocol_version       = var.domain_name == "" ? null : "TLSv1.2_2021"
+    cloudfront_default_certificate = var.domain_name == "" ? true : null
   }
 }
 
