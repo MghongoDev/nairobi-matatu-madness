@@ -13,3 +13,5 @@ This index lists the decisions that are expensive to reverse. Each record explai
 | 0007 | Run self-managed Kafka on EC2 instead of MSK | Accepted | 2027-01-01 |
 | 0008 | Run PostgreSQL on the instance instead of RDS | Accepted | 2027-01-01 |
 | 0009 | Poll the API instead of pushing updates | Accepted | 2027-01-01 |
+| 0010 | Deploy in eu-north-1 instead of us-east-1 | Accepted | 2027-01-01 |
+| 0011 | Serve the API origin on port 80 behind the CloudFront prefix list | Accepted | 2027-01-01 |
