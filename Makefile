@@ -1,4 +1,4 @@
-.PHONY: up down logs reset topics seed test lint obs up-obs ps
+.PHONY: up down logs reset topics seed test lint docs-check obs up-obs ps
 
 # First run copies the tracked template, so a clean clone needs no manual step.
 up:
@@ -27,6 +27,9 @@ test:
 
 lint:
 	python -m compileall -q app consumers simulators
+
+docs-check:
+	@if [ -x .venv/bin/python ]; then .venv/bin/python audit_docs.py && .venv/bin/python check_links.py; else python3 audit_docs.py && python3 check_links.py; fi
 
 up-obs:
 	docker compose -f infra/docker-compose.yml -f infra/docker-compose.obs.yml --profile obs up -d

@@ -22,4 +22,5 @@ Run the compose stack on one Amazon Linux 2023 EC2 instance. Attach an Elastic I
 - The instance is a single point of failure. There is no autoscaling.
 - Application updates are a manual reset, pull and restart step documented in the how-to guide.
 - CloudFront provides HTTPS and caching. The API is origin-verified for data routes.
-- SSM access avoids opening SSH. The security group still allows port 8000, so the origin check remains necessary.
+- SSM access avoids opening SSH. The security group originally allowed port 8000; ADR-0011 moved the origin to port 80 and limited the security group to the CloudFront origin-facing prefix list. The origin check remains necessary.
+- The repository contains no Terraform state file. The running deployment was changed with the AWS CLI; Terraform remains the specification for a fresh deployment.

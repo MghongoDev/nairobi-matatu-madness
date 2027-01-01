@@ -19,7 +19,7 @@ The application reads these variables. The compose files supply the rest.
 | `POSTGRES_PASSWORD` | Postgres and local compose | `matatu_local_only` in `.env.example`, required in production | Database password |
 | `API_PORT` | Compose API mapping | `8000` | Host port for the API |
 
-Production writes `DATABASE_URL`, `POSTGRES_*`, `ADMIN_TOKEN`, `ORIGIN_VERIFY` and `IMAGE_TAG` in `/opt/matatu/app/.env` from Terraform-managed secrets. Do not commit that file.
+Terraform generates the admin, origin-verify and database secrets and stores them in SSM SecureString parameters under `/matatu/`. Production `ops/deploy.sh` writes `DATABASE_URL`, `POSTGRES_*`, `ADMIN_TOKEN`, `ORIGIN_VERIFY` and `IMAGE_TAG` in `/opt/matatu/app/.env` from those parameters. Do not commit that file.
 
 Do not print connection strings or passwords in logs or tickets.
 
@@ -49,7 +49,7 @@ The topic script creates six topics.
 | `mobility.traffic-condition.v1` | 1 | 24 hours | delete | route-metrics |
 | `mobility.trip-events.v1` | 1 | 7 days | delete | anomaly-detector |
 | `mobility.anomalies.v1` | 1 | 7 days | delete | alert-writer |
-| `mobility.dead-letter.v1` | 1 | 7 days | delete | operators and replay tooling |
+| `mobility.dead-letter.v1` | 1 | 7 days | delete | operators |
 
 ## Route catalog
 
@@ -61,14 +61,14 @@ The catalog lives in `config/routes.json` and is loaded by the `migrate` service
 | `route-2` | Kileleshwa - Kahawa Wendens | 12 | 28 kph | 25 to 60 KES |
 | `route-3` | Eastlands - Embakasi Loop | 16 | 26 kph | 15 to 40 KES |
 
-Each route has a LineString geometry, three segments and eight stops. The catalog is data, not a real transit map.
+Each route has a LineString geometry and three segments. `route-1` has 8 stops, `route-2` has 9 stops and `route-3` has 10 stops. The catalog is data, not a real transit map.
 
 ## Database tables
 
 | Table | Purpose |
 | --- | --- |
 | `routes` | Route catalog, geometry, capacity and fare band |
-| `vehicle_positions` | Immutable position events with a geography point |
+| `vehicle_positions` | Immutable position events with a geography point; the API prunes rows older than 48 hours every 24 hours |
 | `vehicle_latest` | Latest position per vehicle |
 | `vehicle_occupancy_current` | Current passenger count and capacity per vehicle |
 | `processed_events` | Idempotency log for the occupancy processor |

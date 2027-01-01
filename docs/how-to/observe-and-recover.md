@@ -39,7 +39,7 @@ When origin verification is enabled, call this endpoint from a container or add 
 curl "http://localhost:8000/api/alerts?limit=20"
 ```
 
-The alert list includes the type, severity, vehicle, route, evidence and detection time. The detector raises these types:
+The alert list includes the type, severity, vehicle, route, evidence and detection time. The detector applies five rules and raises these alert types:
 
 - `stale_location`
 - `impossible_speed`
@@ -64,14 +64,16 @@ The simulator reads the scenario state and changes the affected vehicles. The an
 
 Use the psql command from [Troubleshooting](troubleshoot.md). The table shows ingress rejections. The Kafka topic `mobility.dead-letter.v1` holds consumer dead letters with their source.
 
-There is no replay command. To replay, produce the original value to the source topic with a Kafka client. Check the handler and the schema first. Consumers deduplicate by event ID where they have a unique key.
+The repository has no dead-letter skip or replay tool. To reprocess a message, produce the original value to the source topic with a Kafka client. Check the handler and the schema first. Consumers deduplicate by event ID where they have a unique key. `ops/drill-replay.sh` resets the location-writer group to the earliest offset as a replay drill; it does not read dead letters.
 
 ## Recover a stuck consumer
 
 1. Check the consumer logs and the lag per partition.
 2. If a handler fails repeatedly, the batch stays uncommitted. Inspect the dead-letter output and the handler.
 3. Restart the consumer after the fix. The committed offset determines where it resumes.
-4. If a partition is blocked by a poison message that the handler cannot skip, drain or rework the message. The repository does not include a skip or replay tool.
+4. If a partition is blocked by a poison message that the handler cannot skip, drain or rework the message. The repository includes no skip tool.
+
+For restart order, consumer group reset, disk cleanup and resizing on the instance, use the [operations runbook](../../ops/runbook.md).
 
 ## Back up data
 
@@ -85,4 +87,4 @@ docker compose -f infra/docker-compose.yml exec -T postgres sh -c 'PGPASSWORD=$P
 
 Treat the dump as sensitive. It contains route and event data, not credentials, but keep it private.
 
-Kafka does not have a comparable one-line dump in the repository. Replication and topic retention are the durability controls in the local stack.
+The API runs a retention job every 24 hours and deletes `vehicle_positions` rows older than 48 hours, so the newest two days limit what a dump can restore for positions. Other tables grow until manual cleanup. Kafka does not have a comparable one-line dump in the repository. Topic retention bounds Kafka storage, and replication factor 1 means there is no replica on another broker.

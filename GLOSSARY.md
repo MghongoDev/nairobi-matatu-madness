@@ -25,7 +25,7 @@
 - **Payload schema**: the JSON Schema that validates the `data` object for one event type.
 - **Ingress contract**: the set of event types the HTTP API accepts. It has four types.
 - **Internal anomaly event**: the fifth event type, `mobility.anomaly.v1`, produced by the anomaly detector and consumed by the alert writer. The ingress contract does not accept it.
-- **Dead-letter topic**: the Kafka topic that holds rejected or unprocessable messages with their original value and error.
+- **Dead-letter topic**: the Kafka topic `mobility.dead-letter.v1` that holds rejected or unprocessable messages with their original value and error.
 
 ## Kafka and delivery
 
@@ -36,8 +36,7 @@
 - **Lag**: the difference between the newest log offset and the committed offset. The platform exposes it per partition.
 - **Manual commit**: committing an offset only after the database transaction commits.
 - **Idempotency**: the property that reprocessing a message does not duplicate its effect. Unique event IDs and processed-event rows provide it.
-- **Dead-letter topic**: the destination for poison messages so the main flow continues.
-- **Replay**: reprocessing a message or a range of offsets. The repository documents the data model and keys, but it does not ship a replay command.
+- **Replay**: reprocessing a message or a range of offsets. `ops/drill-replay.sh` resets the location-writer group to the earliest offset as a drill. The repository has no dead-letter skip or replay command.
 
 ## API and state
 
@@ -55,4 +54,4 @@
 - **SSM**: AWS Systems Manager, used here to run commands on the instance without opening SSH.
 - **PostGIS**: the PostgreSQL spatial extension that stores and queries geographic data.
 - **GHCR**: the GitHub Container Registry that hosts the app image.
-- **Terraform**: the infrastructure-as-code tool that defines the AWS resources.
+- **Terraform**: the infrastructure-as-code tool that defines the AWS resources. The repository contains no Terraform state file.

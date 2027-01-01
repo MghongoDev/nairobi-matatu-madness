@@ -2,7 +2,7 @@
 
 ## Overview
 
-The platform has four layers: simulation, event transport, stream processing, and serving. Postgres with PostGIS is the state store. Terraform owns the AWS topology.
+The platform has four layers: simulation, event transport, stream processing and serving. Postgres with PostGIS is the state store. Terraform files define the AWS topology for a fresh deployment. The repository contains no Terraform state file, so changes to the running account use the AWS CLI.
 
 The simulator is the only producer in the default local stack. It runs 30 vehicles across three routes and emits location, passenger-count, trip-event and traffic-condition events on a five-second tick. It also reads the scenario state so an admin trigger can change the traffic.
 
@@ -44,9 +44,11 @@ The API produces accepted events to the topic for their type. Rejected events go
 
 The schema uses PostGIS geography for points and geometry for route lines. Distance and offset calculations use PostGIS functions.
 
+The API runs a retention job every 24 hours that deletes `vehicle_positions` rows older than 48 hours. `python -m app.retention --older-than-hours 48` runs the same prune by hand. Other tables grow until manual cleanup.
+
 ## Delivery and idempotency
 
-Consumers use manual commits. They process a batch, commit the database transaction, and then commit the Kafka offset. A crash between the database commit and the offset commit can duplicate a message. Unique event IDs, processed-event rows and conditional upserts make that duplicate harmless.
+Delivery is at-least-once. Consumers use manual commits. They process a batch, commit the database transaction, and then commit the Kafka offset. A crash between the database commit and the offset commit can duplicate a message. Unique event IDs, processed-event rows and conditional upserts make that duplicate harmless.
 
 The API producer uses `acks=all` and idempotence. A confirmed produce whose response is lost can be retried by the simulator. The consumers absorb the duplicate.
 
@@ -56,9 +58,9 @@ The four scenarios are `traffic-jam`, `off-route`, `fare-spike` and `overload`. 
 
 ## Deployment topology
 
-CloudFront has two origins: the EC2 API on port 8000 and an S3 bucket for the static site. The EC2 instance runs the production compose stack. An Elastic IP gives the instance a stable address. The instance pulls the `latest` app image from GHCR during a manual update. SSM runs commands and reads secrets; SSH is not required.
+CloudFront has two origins: the EC2 API on port 80 and an S3 bucket for the static site. The distribution serves a custom domain, `matmadness.mwandairodavid.cv`, with an ACM certificate, and keeps the generated CloudFront name as a fallback. The EC2 instance runs the production compose stack. An Elastic IP gives the instance a stable address. The instance pulls the `latest` app image from GHCR during a manual update. SSM runs commands and reads secrets; SSH is not required.
 
-The security group allows port 8000 from any address. The API origin check protects `/api/*` and `/ingest/*` when `ORIGIN_VERIFY` is set. `/api/health` is exempt.
+The security group allows port 80 only from the CloudFront origin-facing managed prefix list. The API origin check protects `/api/*` and `/ingest/*` when `ORIGIN_VERIFY` is set. `/api/health` is exempt.
 
 ## Observability
 
@@ -77,9 +79,10 @@ The production stack does not run Prometheus or Grafana. Operators use container
 ## Known gaps
 
 - One instance, no autoscaling and no standby.
-- No automated database backups in the repository.
-- No replay or skip command for Kafka messages.
-- No automatic data pruning. Topic retention and table growth need operator attention.
+- No automated database backups or restore drill.
+- No dead-letter skip or replay tool. `ops/drill-replay.sh` resets the location-writer group to the earliest offset as a replay drill.
+- Only `vehicle_positions` is pruned; other tables and Kafka topic growth need operator attention. Each topic uses replication factor 1.
 - Production has no Prometheus or Grafana stack.
 - The API has no Prometheus metrics endpoint.
 - The GHCR package is public so the instance can pull it without credentials.
+- The repository contains no Terraform state file. Live infrastructure changes use the AWS CLI.

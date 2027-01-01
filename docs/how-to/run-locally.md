@@ -12,6 +12,7 @@
 | `make seed` | Runs the demo backfill inside the API container |
 | `make test` | Runs the test suite, using `.venv/bin/python` when present |
 | `make lint` | Compiles the Python packages |
+| `make docs-check` | Runs the documentation and relative-link checks |
 | `make up-obs` | Starts Prometheus, Grafana and the Kafka exporter with the obs profile |
 | `make ps` | Lists container status |
 
@@ -55,9 +56,10 @@ Set `API_PORT` before `make up` to change the API host port. The compose file re
 ```
 make test
 make lint
+make docs-check
 ```
 
-The tests do not need Docker. They use the contracts and pure rule functions. The lint target compiles `app`, `consumers` and `simulators`.
+`make test` runs 10 tests: 9 pass and 1 integration test skips unless `DATABASE_URL` points at a disposable Postgres. The unit tests use the contracts and pure rule functions and need neither Kafka nor Postgres. The lint target compiles `app`, `consumers` and `simulators`. `make docs-check` checks the Markdown files and relative links.
 
 ## Clean restart
 

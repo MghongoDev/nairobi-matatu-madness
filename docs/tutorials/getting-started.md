@@ -59,7 +59,7 @@ Run the tests:
 make test
 ```
 
-Expected: 8 passed. `make lint` compiles the Python packages.
+Expected: 9 passed, 1 skipped. `make test` runs 10 tests: 9 pass and 1 integration test skips unless `DATABASE_URL` points at a disposable Postgres. `make lint` compiles the Python packages, and `make docs-check` runs the documentation checks.
 
 ## Optional observability
 
@@ -84,4 +84,5 @@ make down
 - Read [Run locally](../how-to/run-locally.md) for the Makefile targets.
 - Read the [API reference](../reference/api.md) for the endpoints.
 - Read [Troubleshooting](../how-to/troubleshoot.md) if a service stays unhealthy.
+- Read the [operations runbook](../../ops/runbook.md) for recovery steps.
 - Look up terms in the [Glossary](../../GLOSSARY.md).

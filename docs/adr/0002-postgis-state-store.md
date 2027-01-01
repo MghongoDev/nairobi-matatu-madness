@@ -20,4 +20,4 @@ Use PostgreSQL 16 with PostGIS. Store positions as geography points, routes as L
 
 - One relational store supports current state, aggregates and alerts.
 - PostGIS supplies distance and geometry functions used by the anomaly rule and the API.
-- The schema needs migrations. The repository does not run automatic data pruning.
+- The schema needs migrations. The API runs a retention job every 24 hours that deletes `vehicle_positions` rows older than 48 hours; other tables still grow until manual cleanup.

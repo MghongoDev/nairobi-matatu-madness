@@ -3,7 +3,7 @@
 Base URLs:
 
 - Local: http://localhost:8000
-- Production: the CloudFront URL from the Terraform output `app_url`
+- Production: https://matmadness.mwandairodavid.cv/ (generated fallback: https://d3cpzyf95joz0v.cloudfront.net/)
 
 All responses are JSON. Errors use `{"detail": "..."}`.
 
@@ -128,7 +128,7 @@ When `ORIGIN_VERIFY` is set:
 - A request from `127.0.0.1` or `::1` is exempt.
 - A missing or wrong header returns 403 with `{"detail":"forbidden origin"}`.
 
-CloudFront attaches the configured secret to origin requests. Direct-to-instance traffic must carry the same header or receive 403.
+CloudFront attaches the configured secret to origin requests. Outside CloudFront, the security group allows origin port 80 only from the CloudFront origin-facing managed prefix list. Traffic that reaches the API inside that path still needs the shared header or receives 403.
 
 ## Example
 

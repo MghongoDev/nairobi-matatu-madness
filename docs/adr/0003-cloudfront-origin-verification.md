@@ -5,7 +5,7 @@ Date: 2026-12-24
 
 ## Context
 
-The security group allows port 8000 from any address. Without a check, anyone who finds the instance address can call the API directly and skip CloudFront. CloudFront can attach a secret header to origin requests.
+At the time of this decision the security group allowed port 8000 from any address. Without a check, anyone who found the instance address could call the API directly and skip CloudFront. CloudFront can attach a secret header to origin requests.
 
 ## Decision
 
@@ -19,6 +19,6 @@ When `ORIGIN_VERIFY` is set, the API requires the `x-origin-verify` header on `/
 ## Consequences
 
 - Direct-to-instance data calls return 403 without the header.
-- The secret lives in Terraform and SSM. A leak requires rotation.
+- Terraform generates the secret and stores it in SSM. A leak requires rotation.
 - The health endpoint stays available for probes and does not expose data.
 - Loopback callers bypass the check, which is useful for container probes but means the API must not rely on the check for local trust.

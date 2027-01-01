@@ -57,11 +57,13 @@ For a local inspection:
 docker compose -f infra/docker-compose.yml exec -T postgres sh -c 'PGPASSWORD=$POSTGRES_PASSWORD psql -U $POSTGRES_USER -d $POSTGRES_DB -c "select id, received_at, source, error from dead_letter_events order by id desc limit 20;"'
 ```
 
-There is no replay command in the repository. To replay, produce the original value back to the source topic with a Kafka client. Consumers deduplicate by event ID where their schema has a unique key. Check the handler before reprocessing.
+The repository has no dead-letter skip or replay tool. To replay, produce the original value back to the source topic with a Kafka client. Consumers deduplicate by event ID where their schema has a unique key. Check the handler before reprocessing. `ops/drill-replay.sh` resets the location-writer group as a replay drill and does not read dead letters.
 
-## Terraform plan reports no credentials
+## Terraform commands fail without credentials
 
 The Terraform provider needs credentials from the standard AWS chain. Your laptop has no instance role, so export credentials or configure a profile. Do not print secret values. If you use temporary credentials, export the variables in the same shell that runs Terraform.
+
+The repository contains no Terraform state file, so even with credentials `terraform plan` does not describe the live stack. Use the AWS CLI steps in [Deploy to AWS](deploy-to-aws.md) for live changes. For resets, restarts and resize steps, use the [operations runbook](../../ops/runbook.md).
 
 ## Grafana does not show the dashboard
 
