@@ -7,8 +7,10 @@ shared cache absorbs most of the load. The ingest endpoint is not cached.
 from __future__ import annotations
 
 import hmac
+import threading
 import time
 import urllib.request
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -21,10 +23,42 @@ from app import ingest, scenarios
 from app.config import settings
 from app.db import fetch_all, fetch_one, transaction
 from app.log import configure, event
+from app.retention import prune_vehicle_positions
 from app.schemas import IngestRequest
 
 configure()
-app = FastAPI(title="Nairobi Matatu Madness API", version="1.0.0")
+
+RETENTION_INTERVAL_SECONDS = 24 * 60 * 60
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    stop = threading.Event()
+
+    def retention_loop() -> None:
+        while not stop.is_set():
+            try:
+                deleted = prune_vehicle_positions()
+                if deleted:
+                    event("retention.prune", deleted=deleted)
+            except Exception:
+                event("retention.prune.failed")
+            stop.wait(RETENTION_INTERVAL_SECONDS)
+
+    thread = threading.Thread(target=retention_loop, daemon=True)
+    thread.start()
+    try:
+        yield
+    finally:
+        stop.set()
+        thread.join(timeout=5)
+
+
+app = FastAPI(
+    title="Nairobi Matatu Madness API",
+    version="1.0.0",
+    lifespan=lifespan,
+)
 
 app.add_middleware(
     CORSMiddleware,
